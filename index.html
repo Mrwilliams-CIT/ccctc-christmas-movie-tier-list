@@ -30,7 +30,7 @@ button:disabled { cursor: default; }
 :focus-visible { outline: .16rem solid #fff5da; outline-offset: .13rem; }
 #kiosk {
   width: 100%; min-height: 100svh; position: relative; isolation: isolate;
-  display: grid; grid-template-rows: auto 1fr; --stage-height: 15svh;
+  display: grid; grid-template-rows: auto 1fr; --stage-height: 13svh;
   padding-bottom: var(--stage-height); background: #08182d;
 }
 .stage { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
@@ -98,7 +98,7 @@ h1 em { color: var(--gold); font-weight: 500; }
 .tray .poster-art { position: relative; height: auto; aspect-ratio: 2 / 3; }
 .tray .poster-caption {
   display: grid; place-items: center;
-  min-height: 1.42rem; padding: .08rem .09rem;
+  height: 1.42rem; padding: .045rem .09rem;
   color: #fff9ed; font-size: max(9px, .62rem); font-weight: 800;
   text-align: center; line-height: 1.04; overflow-wrap: anywhere;
 }
