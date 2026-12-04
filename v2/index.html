@@ -116,6 +116,8 @@ html,body{margin:0;height:100%;background:#040a16;overflow:hidden;touch-action:n
 @keyframes enter{from{transform:translateX(160px) rotate(6deg);opacity:0}to{transform:none;opacity:1}}
 .now-title{position:absolute;left:40px;right:40px;top:868px;text-align:center;font:700 54px/1.02 "Mountains",serif;
   height:110px;display:flex;align-items:center;justify-content:center}
+.now-title{flex-direction:column;gap:8px}
+.now-title small{font:900 26px/1.2 "Nunito";color:#FF9AA5}
 .tiers{position:absolute;left:50px;right:50px;top:990px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .tbtn{height:176px;border:0;border-radius:30px;background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .08s;
@@ -154,10 +156,10 @@ html,body{margin:0;height:100%;background:#040a16;overflow:hidden;touch-action:n
   border:2.5px solid #fff;font:900 15px/23px "Nunito";text-align:center;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .mine.A,.mine.B,.mine.C{color:var(--ink)}
 .facts{position:absolute;left:46px;right:46px;top:852px;display:flex;flex-direction:column;gap:16px}
-.fact{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:center;padding:18px 26px;min-height:150px;background:var(--night);border-radius:28px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.22);
+.fact{display:grid;grid-template-columns:172px 1fr;gap:22px;align-items:center;padding:18px 26px;min-height:150px;background:var(--night);border-radius:28px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.22);
   opacity:0;transform:translateY(30px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
 .fact.in{opacity:1;transform:none}
-.fact .big{font:900 60px/1 "Nunito";text-align:center;color:#fff}
+.fact .big{font:900 52px/1 "Nunito";text-align:center;color:#fff}
 .fact .big small{display:block;font:900 20px "Nunito";color:#FF9AA5;margin-top:4px}
 .fact .poster{width:76px;height:114px;margin:0 auto;border-radius:8px}
 .fact h3{margin:0 0 4px;font:700 46px/1 "Mountains",serif}
@@ -266,8 +268,11 @@ const MOVIES = [
   { id:"christmas-story",    title:"A Christmas Story",                     year:1983 },
   { id:"santa-clause",       title:"The Santa Clause",                      year:1994 },
   { id:"christmas-vacation", title:"National Lampoon's Christmas Vacation", year:1989 },
-  { id:"nightmare",          title:"The Nightmare Before Christmas",        year:1993 },
-  { id:"klaus",              title:"Klaus",                                 year:2019 }
+  { id:"klaus",              title:"Klaus",                                 year:2019 },
+  { id:"die-hard",           title:"Die Hard",                              year:1988, note:"Is it even a Christmas movie? You decide." },
+  { id:"christmas-chronicles", title:"The Christmas Chronicles",            year:2018 },
+  { id:"charlie-brown",      title:"A Charlie Brown Christmas",             year:1965 },
+  { id:"muppet-christmas-carol", title:"The Muppet Christmas Carol",        year:1992 }
 ];
 
 const TIERS = [
@@ -464,11 +469,11 @@ function renderHome(){
     const d = document.createElement("div"); d.className = "slide" + (i === slideIdx ? " on" : "");
     if (sl.empty){
       const fan = document.createElement("div"); fan.className = "fan";
-      ["elf", "home-alone", "polar-express"].forEach((id, k) => {
+      ["elf", "home-alone", "die-hard"].forEach((id, k) => {
         const p = posterEl(movieById(id)); p.style.transform = `rotate(${(k - 1) * 9}deg) translateX(${(k - 1) * 26}px)`; p.style.zIndex = k === 1 ? 2 : 1; fan.append(p);
       });
       d.append(fan);
-      d.insertAdjacentHTML("beforeend", `<div><div class="kicker">10 Christmas classics</div><h2>No votes yet</h2><div class="line">Be the first to rank them!</div></div>`);
+      d.insertAdjacentHTML("beforeend", `<div><div class="kicker">${MOVIES.length} Christmas classics</div><h2>No votes yet</h2><div class="line">Be the first to rank them!</div></div>`);
     } else {
       const m = sl.m, pct = m.pct(m.topTier);
       d.append(posterEl(m));
@@ -527,7 +532,7 @@ function showCurrent(){
   const m = movieById(left[0]), p = posterEl(m);
   if (!reduceMotion) p.classList.add("enter");
   cur.append(p);
-  $("now-title").textContent = m.title;
+  $("now-title").innerHTML = `<span>${m.title}</span>${m.note ? `<small>${m.note}</small>` : ""}`;
 }
 function choose(t){
   const id = remaining()[0];
@@ -599,8 +604,9 @@ function reveal(){
   // personal facts
   const facts = $("facts"); facts.innerHTML = "";
   const agree = list.filter(m => m.tier === mine[m.id]).length;
-  const agreeLine = agree >= 8 ? "You think just like CCCTC!" : agree >= 5 ? "You and the school mostly agree." : agree >= 3 ? "You have your own taste." : "You are a true original!";
-  addFact(`<div class="big">${agree}/10<small>match</small></div>`, agreeLine, `You agree with the school on ${agree} of 10 movies.`);
+  const share = agree / MOVIES.length;
+  const agreeLine = share >= .75 ? "You think just like CCCTC!" : share >= .5 ? "You and the school mostly agree." : share >= .3 ? "You have your own taste." : "You are a true original!";
+  addFact(`<div class="big">${agree}/${MOVIES.length}<small>match</small></div>`, agreeLine, `You agree with the school on ${agree} of ${MOVIES.length} movies.`);
   const hot = list.map(m => ({ m, pct:m.pct(mine[m.id]) })).sort((a, b) => a.pct - b.pct)[0];
   const hotTitle = hot.pct <= 25 ? "Hot take!" : "Your boldest pick";
   const hotN = hot.m.counts[mine[hot.m.id]];
