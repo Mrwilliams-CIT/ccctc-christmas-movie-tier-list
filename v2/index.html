@@ -5,172 +5,187 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Rank the Christmas Classics</title>
 <style>
-@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:block}
-@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-900-normal.woff2) format("woff2");font-weight:900;font-display:block}
-@font-face{font-family:"Figtree";src:url(fonts/figtree-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:block}
-@font-face{font-family:"Figtree";src:url(fonts/figtree-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:block}
-@font-face{font-family:"Figtree";src:url(fonts/figtree-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:block}
+@font-face{font-family:"Mountains";src:url(type/mountains-of-christmas-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Nunito";src:url(type/nunito-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Nunito";src:url(type/nunito-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:block}
+@font-face{font-family:"Nunito";src:url(type/nunito-latin-900-normal.woff2) format("woff2");font-weight:900;font-display:block}
 
+/* ---------- Tokens ----------
+   Candy red   #D7263D  primary action, stripes
+   Deep red    #8E1426  shadows under red
+   Midnight    #0E1C3A  panels
+   Snow        #FFFFFF  text on dark, candy-cane stripe
+   Frost       #CFDDF5  secondary text on midnight (11.9:1)
+   Tier colors follow the classic tier-list order: red, orange, gold, green, blue, gray */
 :root{
-  --S:#F6C453; --A:#EE5A4F; --B:#43B97D; --C:#4C9DE3; --D:#9077DC; --F:#7F8A9B;
-  --snow:#F2F6FB; --mist:#B9CCE4; --gold:#F6C453; --glass:rgba(8,17,36,.78);
+  --red:#D7263D; --red-hi:#EE3B50; --red-deep:#8E1426;
+  --night:#0E1C3A; --night-2:#0A1530; --snow:#FFFFFF; --frost:#CFDDF5;
+  --S:#D42A38; --A:#FF8A3D; --B:#FFC94A; --C:#3FB878; --D:#2A76C6; --F:#677187; --ink:#2A1800;
+  --stripes:repeating-linear-gradient(135deg,var(--red) 0 36px,var(--red-hi) 36px 72px);
+  --cane:repeating-linear-gradient(135deg,var(--red) 0 16px,var(--snow) 16px 32px);
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#040a16;overflow:hidden;touch-action:none;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:default}
 #stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;
   background:linear-gradient(180deg,#071127 0,#071127 160px,#e9f0fa 1040px,#d5e1f0 100%);
-  font-family:"Figtree",system-ui,sans-serif;color:var(--snow)}
-#bg{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover;opacity:0;transition:opacity 1.2s}
-#stage.has-video #bg{opacity:1}
-#bg,#still{transform:translateY(-80px)}
+  font-family:"Nunito",system-ui,sans-serif;font-weight:800;color:var(--snow)}
 #stage.has-video,#stage.has-still{background:#151d33}
+#bg,#still,#fx{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#bg,#still{object-fit:cover;opacity:0;transition:opacity 1.2s}
+#stage.has-video #bg,#stage.has-still #still{opacity:1}
+#fx{pointer-events:none;transition:opacity .6s}
+#stage:not([data-view=home]) #fx{opacity:0}
 #scene{position:absolute;left:0;top:150px;width:1080px;height:900px;transition:opacity 1.2s}
-#still{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover;opacity:0;transition:opacity 1s}
-#stage.has-still #still{opacity:1}
 #stage.has-video #scene,#stage.has-still #scene{opacity:0}
-/* darkening layer: light at idle, heavy while ranking */
 #dim{position:absolute;inset:0;pointer-events:none;transition:background .6s;
-  background:linear-gradient(180deg,rgba(3,8,20,.55) 0,rgba(3,8,20,0) 220px,rgba(3,8,20,0) 1000px,rgba(3,8,20,.55) 100%)}
-#stage[data-view=rank] #dim,#stage[data-view=done] #dim{background:rgba(4,10,24,.88)}
+  background:linear-gradient(180deg,rgba(4,9,22,.62) 0,rgba(4,9,22,0) 300px,rgba(4,9,22,0) 1150px,rgba(4,9,22,.55) 1350px,rgba(4,9,22,.78) 100%)}
+#stage[data-view=rank] #dim,#stage[data-view=done] #dim{background:rgba(6,12,30,.86)}
 
-/* Masthead */
-.masthead{position:absolute;top:34px;left:0;right:0;text-align:center;z-index:5}
-.masthead h1{margin:0;font:900 70px/1 "Fraunces",serif;letter-spacing:-.01em;
-  text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 36px rgba(246,196,83,.35)}
-.masthead p{margin:12px 0 0;font:700 26px/1.2 "Figtree";color:#dbe7f6;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+/* ---------- Masthead ---------- */
+.masthead{position:absolute;top:28px;left:40px;right:40px;text-align:center;z-index:5}
+.masthead h1{margin:0;font:700 112px/.98 "Mountains",serif;
+  text-shadow:0 6px 0 var(--red-deep),0 0 40px rgba(255,255,255,.28)}
+.masthead p{margin:14px 0 0;font:800 30px/1.2 "Nunito";color:var(--snow);text-shadow:0 2px 10px rgba(0,0,0,.8)}
+#stage:not([data-view=home]) .masthead h1{font-size:96px}
 
 .view{position:absolute;inset:0;z-index:4;opacity:0;pointer-events:none;transition:opacity .45s}
 .view.on{opacity:1;pointer-events:auto}
 
+/* ---------- Buttons ---------- */
+.btn{border:0;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  font:900 34px "Nunito";transition:transform .1s ease}
+.btn:active{transform:translateY(4px) scale(.98)}
+.candy{background:var(--stripes);color:var(--snow);text-shadow:0 3px 0 var(--red-deep);
+  box-shadow:0 0 0 8px var(--snow),0 14px 0 8px rgba(0,0,0,.25),0 24px 50px rgba(0,0,0,.5)}
+.quiet{background:rgba(255,255,255,.12);color:var(--snow);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.candy.move{animation:march 1.6s linear infinite;background-size:102px 102px}
+@keyframes march{to{background-position:102px 0}}
+
 /* ---------- Posters ---------- */
-.poster{position:relative;flex:none;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#2a426a,#142440);
-  box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.poster{position:relative;flex:none;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#2a426a,#142440);
+  box-shadow:0 6px 14px rgba(0,0,0,.5)}
 .poster img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.poster .ttl{display:none;position:absolute;inset:0;padding:8px;font:800 14px/1.15 "Figtree";color:#fff;
+.poster .ttl{display:none;position:absolute;inset:0;padding:8px;font:800 14px/1.15 "Nunito";color:#fff;
   align-items:center;justify-content:center;text-align:center}
 .poster.noimg img{display:none}
 .poster.noimg .ttl{display:flex}
 
-/* ---------- Idle screen ---------- */
-.live{position:absolute;left:36px;right:36px;bottom:36px;background:var(--glass);border:1.5px solid rgba(200,222,250,.18);
-  border-radius:44px;padding:32px;display:flex;flex-direction:column;gap:22px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
-.feature{position:relative;height:345px}
-.slide{position:absolute;inset:0;display:grid;grid-template-columns:230px 1fr;gap:34px;align-items:center;
-  opacity:0;transform:translateX(30px);transition:opacity .7s,transform .7s}
-.slide.on{opacity:1;transform:none}
-.slide .poster{width:230px;height:345px;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.6)}
-.kicker{font:800 26px "Figtree";color:var(--gold)}
-.slide h2{margin:10px 0 14px;font:600 54px/1.04 "Fraunces",serif}
-.slide .line{display:flex;align-items:center;gap:16px;font:700 26px/1.25 "Figtree";color:#dbe7f6}
-.badge{flex:none;width:64px;height:64px;border-radius:16px;background:var(--c);display:grid;place-items:center;
-  font:900 40px/1 "Fraunces";color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
-.badge.S{color:#1a1405}
-.fan{position:relative;width:230px;height:345px}
-.fan .poster{position:absolute;left:30px;top:20px;width:170px;height:255px;border-radius:12px}
-.ticker{height:60px;border-radius:20px;background:rgba(255,255,255,.06);display:flex;align-items:center;padding:0 24px;
-  font:700 25px "Figtree";color:#dbe7f6;overflow:hidden}
-.ticker span{transition:opacity .5s}
-.goal{display:flex;flex-direction:column;gap:10px}
-.goal .txt{display:flex;justify-content:space-between;font:700 24px "Figtree";color:var(--mist)}
-.goal .txt b{color:#fff}
-.goal .gbar{height:20px;border-radius:10px;background:rgba(255,255,255,.1);overflow:hidden}
-.goal .fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#43B97D,#F6C453);transition:width 1s}
-.btn{font:800 32px "Figtree";border:0;border-radius:999px;height:96px;padding:0 44px;cursor:pointer;
-  -webkit-tap-highlight-color:transparent;transition:transform .1s}
-.btn:active{transform:translateY(3px)}
-.btn.go{background:var(--gold);color:#2b1d00;box-shadow:0 7px 0 #b4862a}
-.btn.quiet{background:rgba(255,255,255,.1);color:#e3ecf7}
-.cta{width:100%;height:124px;font-size:46px;animation:glow 2.6s ease-in-out infinite}
-@keyframes glow{0%,100%{box-shadow:0 7px 0 #b4862a,0 0 0 rgba(246,196,83,0)}50%{box-shadow:0 7px 0 #b4862a,0 0 50px rgba(246,196,83,.6)}}
+/* ---------- Panels (candy-cane frame) ---------- */
+.panel{background:var(--night);border-radius:34px;position:relative;
+  box-shadow:0 0 0 10px var(--snow),0 26px 70px rgba(0,0,0,.6)}
+.panel::before{content:"";position:absolute;inset:0;border-radius:34px;padding:10px;background:var(--cane);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 
-/* ---------- Tier rows (mini board + school board) ---------- */
-.board{position:absolute;left:36px;right:36px;display:flex;flex-direction:column;gap:6px}
+/* ---------- Idle ---------- */
+.cta{position:absolute;left:70px;right:70px;top:1290px;height:156px;font-size:58px}
+.live{position:absolute;left:46px;right:46px;top:1500px;bottom:38px;padding:30px 36px;display:flex;flex-direction:column;gap:18px}
+.feature{position:relative;flex:1}
+.slide{position:absolute;inset:0;display:grid;grid-template-columns:150px 1fr;gap:30px;align-items:center;
+  opacity:0;transform:translateY(16px);transition:opacity .7s,transform .7s}
+.slide.on{opacity:1;transform:none}
+.slide .poster{width:150px;height:225px}
+.kicker{font:900 24px "Nunito";color:#FF9AA5}
+.slide h2{margin:4px 0 10px;font:700 62px/1 "Mountains",serif;color:var(--snow)}
+.slide .line{display:flex;align-items:center;gap:14px;font:800 25px/1.25 "Nunito";color:var(--frost)}
+.badge{flex:none;width:56px;height:56px;border-radius:14px;background:var(--c);display:grid;place-items:center;
+  font:900 34px/1 "Nunito";color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22)}
+.badge.A,.badge.B,.badge.C{color:var(--ink)}
+.fan{position:relative;width:150px;height:225px}
+.fan .poster{position:absolute;left:18px;top:18px;width:114px;height:171px}
+.goal{display:flex;flex-direction:column;gap:8px}
+.goal .txt{display:flex;justify-content:space-between;font:800 22px "Nunito";color:var(--frost)}
+.goal .txt b{color:#fff;font-weight:900}
+.goal .gbar{height:20px;border-radius:10px;background:rgba(255,255,255,.14);overflow:hidden}
+.goal .fill{height:100%;border-radius:10px;background:var(--cane);transition:width 1s}
+
+/* ---------- Tier rows ---------- */
+.board{position:absolute;left:40px;right:40px;display:flex;flex-direction:column;gap:6px}
 .tier{display:grid;gap:10px}
-.tlabel{border-radius:16px;background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
-.tlabel b{font:900 44px/.9 "Fraunces",serif}
-.tlabel span{font:800 13px/1 "Figtree";margin-top:4px;opacity:.85}
-.tier[data-t=S] .tlabel{color:#1a1405}
-.slot{border-radius:16px;background:rgba(255,255,255,.08);display:flex;align-items:center;gap:7px;padding:0 9px;overflow:hidden}
-#mini{top:172px}
-#mini .tier{grid-template-columns:96px 1fr;height:82px}
-#mini .slot .poster{width:50px;height:75px;border-radius:6px;cursor:pointer}
-#mini .slot .poster.pop{animation:pop .35s ease-out}
-@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.tlabel{border-radius:14px;background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.22)}
+.tlabel b{font:900 40px/.9 "Nunito"}
+.tlabel span{font:800 13px/1 "Nunito";margin-top:3px;opacity:.95}
+.tier[data-t=A] .tlabel,.tier[data-t=B] .tlabel,.tier[data-t=C] .tlabel{color:var(--ink)}
+.slot{border-radius:14px;background:rgba(255,255,255,.08);display:flex;align-items:center;gap:7px;padding:0 9px;overflow:hidden}
 
 /* ---------- Ranking ---------- */
-.stage-card{position:absolute;left:0;right:0;top:722px;height:640px;display:flex;flex-direction:column;align-items:center}
-.current{position:relative;width:370px;height:555px}
-.current .poster{position:absolute;inset:0;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 3px rgba(255,255,255,.12)}
+.current{position:absolute;left:50%;top:300px;width:360px;height:540px;margin-left:-180px}
+.current .poster{position:absolute;inset:0;border-radius:20px;box-shadow:0 0 0 8px var(--snow),0 26px 60px rgba(0,0,0,.65)}
 .current .poster.enter{animation:enter .38s cubic-bezier(.2,.8,.2,1)}
 @keyframes enter{from{transform:translateX(160px) rotate(6deg);opacity:0}to{transform:none;opacity:1}}
-.now-title{margin-top:20px;font:600 40px/1.1 "Fraunces",serif;text-align:center;padding:0 40px;max-width:1000px}
-.ready{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
-.ready h2{margin:0;font:900 76px/1 "Fraunces"}
-.ready p{margin:0;font:700 28px "Figtree";color:var(--mist)}
+.now-title{position:absolute;left:40px;right:40px;top:868px;text-align:center;font:700 54px/1.02 "Mountains",serif;
+  height:110px;display:flex;align-items:center;justify-content:center}
+.tiers{position:absolute;left:50px;right:50px;top:990px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.tbtn{height:176px;border:0;border-radius:30px;background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .08s;
+  box-shadow:0 0 0 6px var(--snow),0 10px 0 6px rgba(0,0,0,.28)}
+.tbtn:active{transform:translateY(5px) scale(.97)}
+.tbtn b{font:900 92px/.9 "Nunito"}
+.tbtn span{font:900 26px/1 "Nunito"}
+.tbtn.A,.tbtn.B,.tbtn.C{color:var(--ink)}
+.rank-row{position:absolute;left:50px;right:50px;top:1418px;display:flex;justify-content:space-between}
+.rank-row .btn{height:84px;padding:0 40px;font-size:30px}
+#mini{top:1530px}
+#mini .tier{grid-template-columns:64px 1fr;height:56px}
+#mini .tlabel b{font-size:30px}#mini .tlabel span{display:none}
+#mini .slot .poster{width:34px;height:51px;border-radius:5px;cursor:pointer}
+#mini .slot .poster.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.5)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.mini-hint{position:absolute;left:0;right:0;top:1888px;text-align:center;font:800 0px "Nunito"}
+.ready{position:absolute;left:40px;right:40px;top:470px;display:none;flex-direction:column;align-items:center;text-align:center}
+.ready h2{margin:0;font:700 120px/1 "Mountains",serif;text-shadow:0 6px 0 var(--red-deep)}
+.ready p{margin:18px 0 0;font:800 32px "Nunito";color:var(--frost)}
+.submit{position:absolute;left:70px;right:70px;top:1100px;height:170px;font-size:62px;display:none}
 #v-rank.complete .current,#v-rank.complete .now-title,#v-rank.complete .tiers{display:none}
 #v-rank.complete .ready{display:flex}
-.tiers{position:absolute;left:36px;right:36px;top:1400px;display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
-.tbtn{height:200px;border:0;border-radius:26px;background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:8px;cursor:pointer;box-shadow:inset 0 -8px 0 rgba(0,0,0,.2),0 10px 24px rgba(0,0,0,.35);
-  -webkit-tap-highlight-color:transparent;transition:transform .08s}
-.tbtn:active{transform:translateY(4px) scale(.97)}
-.tbtn b{font:900 84px/.9 "Fraunces",serif}
-.tbtn span{font:800 20px/1 "Figtree";opacity:.9}
-.tbtn.S{color:#1a1405}
-.rank-foot{position:absolute;left:36px;right:36px;bottom:44px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.dots{display:flex;gap:10px}
-.dots i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.18)}
-.dots i.done{background:var(--gold)}
-.dots i.cur{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+#v-rank.complete .submit{display:block}
 .flyer{position:absolute;z-index:40;border-radius:20px;pointer-events:none;box-shadow:0 20px 50px rgba(0,0,0,.6)}
-.submit-big{width:640px;height:140px;font-size:50px;margin-top:20px}
 
 /* ---------- Reveal ---------- */
-#school{top:172px}
-#school .tier{grid-template-columns:110px 1fr;height:112px}
-#school .slot .poster{width:68px;height:102px;border-radius:8px;cursor:pointer;opacity:0;transform:scale(.4)}
+#school{top:225px}
+#school .tier{grid-template-columns:96px 1fr;height:94px}
+#school .tlabel b{font-size:44px}
+#school .slot .poster{width:56px;height:84px;border-radius:7px;cursor:pointer;opacity:0;transform:scale(.4)}
 #school .slot .poster.in{opacity:1;transform:none;transition:opacity .3s,transform .45s cubic-bezier(.2,1.6,.4,1)}
 #school .tier.flash .tlabel{animation:flash .7s}
-@keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,255,255,.0)}40%{box-shadow:0 0 0 8px rgba(255,255,255,.35),0 0 40px var(--c)}100%{box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}}
-.mine{position:absolute;right:3px;top:3px;width:30px;height:30px;border-radius:50%;background:var(--c);
-  border:2.5px solid #fff;font:900 17px/25px "Fraunces";text-align:center;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
-.mine.S{color:#1a1405}
-.facts{position:absolute;left:36px;right:36px;top:930px;display:flex;flex-direction:column;gap:22px}
-.fact{display:grid;grid-template-columns:200px 1fr;gap:26px;align-items:center;background:var(--glass);border:1.5px solid rgba(200,222,250,.16);
-  border-radius:30px;padding:24px 30px;min-height:190px;opacity:0;transform:translateY(40px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes flash{40%{box-shadow:0 0 0 8px rgba(255,255,255,.45),0 0 40px var(--c)}}
+.mine{position:absolute;right:2px;top:2px;width:28px;height:28px;border-radius:50%;background:var(--c);
+  border:2.5px solid #fff;font:900 15px/23px "Nunito";text-align:center;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.mine.A,.mine.B,.mine.C{color:var(--ink)}
+.facts{position:absolute;left:46px;right:46px;top:852px;display:flex;flex-direction:column;gap:16px}
+.fact{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:center;padding:18px 26px;min-height:150px;background:var(--night);border-radius:28px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.22);
+  opacity:0;transform:translateY(30px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
 .fact.in{opacity:1;transform:none}
-.fact .big{font:900 66px/1 "Fraunces";text-align:center;color:var(--gold)}
-.fact .big small{display:block;font:800 20px "Figtree";color:var(--mist);margin-top:6px}
-.fact .poster{width:100px;height:150px;margin:0 auto;border-radius:10px}
-.fact h3{margin:0 0 8px;font:600 38px/1.1 "Fraunces"}
-.fact p{margin:0;font:700 26px/1.3 "Figtree";color:#dbe7f6}
-.done-foot{position:absolute;left:36px;right:36px;bottom:44px}
-.done-foot .btn{width:100%;height:110px;font-size:38px}
+.fact .big{font:900 60px/1 "Nunito";text-align:center;color:#fff}
+.fact .big small{display:block;font:900 20px "Nunito";color:#FF9AA5;margin-top:4px}
+.fact .poster{width:76px;height:114px;margin:0 auto;border-radius:8px}
+.fact h3{margin:0 0 4px;font:700 46px/1 "Mountains",serif}
+.fact p{margin:0;font:800 25px/1.3 "Nunito";color:var(--frost)}
+.done-btn{position:absolute;left:70px;right:70px;top:1395px;height:140px;font-size:52px}
+.done-hint{position:absolute;left:0;right:0;top:1568px;text-align:center;font:800 26px "Nunito";color:var(--frost)}
 
-/* Popover */
-#pop{position:absolute;inset:0;z-index:80;background:rgba(3,8,18,.62);display:none;align-items:flex-end;justify-content:center;padding-bottom:180px}
+/* ---------- Breakdown card ---------- */
+#pop{position:absolute;inset:0;z-index:80;background:rgba(3,8,18,.7);display:none;align-items:center;justify-content:center}
 #pop.on{display:flex}
-.card{width:900px;background:#10223f;border:1.5px solid rgba(190,215,245,.2);border-radius:36px;padding:34px;display:grid;
-  grid-template-columns:200px 1fr;gap:30px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:rise .22s ease-out}
+.card{width:900px;padding:40px;display:grid;grid-template-columns:200px 1fr;gap:30px;animation:rise .22s ease-out}
 @keyframes rise{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 .card .poster{width:200px;height:300px}
-.card h3{margin:0;font:600 40px/1.08 "Fraunces"}
-.card .meta{margin:8px 0 18px;font:700 23px "Figtree";color:var(--mist)}
+.card h3{margin:0;font:700 52px/1 "Mountains",serif}
+.card .meta{margin:10px 0 18px;font:800 24px "Nunito";color:var(--frost)}
 .bars{display:flex;flex-direction:column;gap:9px}
-.bar{display:grid;grid-template-columns:46px 1fr 112px;align-items:center;gap:12px}
-.bar i{font:900 26px/42px "Fraunces";font-style:normal;text-align:center;border-radius:10px;background:var(--c);color:#fff;height:42px}
-.bar i.S{color:#1a1405}
-.bar .track{height:22px;border-radius:11px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar{display:grid;grid-template-columns:46px 1fr 118px;align-items:center;gap:12px}
+.bar i{font:900 26px/42px "Nunito";font-style:normal;text-align:center;border-radius:10px;background:var(--c);color:#fff;height:42px}
+.bar i.A,.bar i.B,.bar i.C{color:var(--ink)}
+.bar .track{height:22px;border-radius:11px;background:rgba(255,255,255,.1);overflow:hidden}
 .bar .fill{height:100%;border-radius:11px;background:var(--c);transition:width .5s ease}
-.bar em{font:700 21px "Figtree";font-style:normal;color:#dbe7f6;text-align:right}
-.card .close{grid-column:1/-1;margin-top:4px}
+.bar em{font:800 22px "Nunito";font-style:normal;color:#fff;text-align:right}
+.card .close{grid-column:1/-1;height:96px;margin-top:6px}
 
 #diag{position:absolute;left:40px;right:40px;top:40px;z-index:90;background:#0b1424;border:2px solid #345;border-radius:20px;
   padding:24px;font:500 22px/1.5 ui-monospace,Menlo,monospace;color:#cfe;display:none;white-space:pre-wrap}
 #diag.on{display:block}
-@media (prefers-reduced-motion:reduce){.cta{animation:none}}
+@media (prefers-reduced-motion:reduce){.candy.move{animation:none}}
 </style>
 </head>
 <body>
@@ -178,51 +193,46 @@ html,body{margin:0;height:100%;background:#040a16;overflow:hidden;touch-action:n
   <canvas id="scene"></canvas>
   <img id="still" alt="">
   <video id="bg" muted loop playsinline autoplay preload="auto"></video>
+  <canvas id="fx" width="1080" height="1920"></canvas>
   <div id="dim"></div>
 
   <header class="masthead" id="masthead">
     <h1 id="headline">Rank the Christmas Classics</h1>
-    <p id="tagline">Make your tier list. See how the school ranks them.</p>
+    <p id="tagline">Make your tier list. See how CCCTC ranks them.</p>
   </header>
 
-  <!-- Idle: the scene plus a live results card -->
+  <!-- Idle -->
   <section class="view on" id="v-home">
-    <div class="live" id="live">
+    <button class="btn candy move cta" id="start">Tap to Rank the Movies</button>
+    <div class="panel live" id="live">
       <div class="feature" id="feature"></div>
-      <div class="ticker"><span id="ticker"></span></div>
       <div class="goal">
         <div class="txt"><span id="goal-left"></span><span id="goal-right"></span></div>
         <div class="gbar"><div class="fill" id="goal-fill" style="width:0"></div></div>
       </div>
-      <button class="btn go cta" id="start">Tap to rank the movies</button>
     </div>
   </section>
 
-  <!-- Ranking: one movie at a time -->
+  <!-- Ranking -->
   <section class="view" id="v-rank">
-    <div class="board" id="mini"></div>
-    <div class="stage-card">
-      <div class="current" id="current"></div>
-      <div class="now-title" id="now-title"></div>
-      <div class="ready">
-        <h2>Your list is ready!</h2>
-        <p>Tap any poster above to change it.</p>
-        <button class="btn go submit-big" id="submit">Submit my list</button>
-      </div>
-    </div>
+    <div class="current" id="current"></div>
+    <div class="now-title" id="now-title"></div>
     <div class="tiers" id="tiers"></div>
-    <div class="rank-foot">
+    <div class="ready"><h2>All Ranked!</h2><p>Tap a small poster below to change it.</p></div>
+    <button class="btn candy move submit" id="submit">Submit My List</button>
+    <div class="rank-row">
       <button class="btn quiet" id="undo">Undo</button>
-      <div class="dots" id="dots"></div>
-      <button class="btn quiet" id="reset">Start over</button>
+      <button class="btn quiet" id="reset">Start Over</button>
     </div>
+    <div class="board" id="mini"></div>
   </section>
 
   <!-- Reveal -->
   <section class="view" id="v-done">
     <div class="board" id="school"></div>
     <div class="facts" id="facts"></div>
-    <div class="done-foot"><button class="btn go" id="finish">Done</button></div>
+    <button class="btn candy done-btn" id="finish">Done</button>
+    <div class="done-hint">Tap any poster to see how everyone voted</div>
   </section>
 
   <div id="pop"></div>
@@ -398,8 +408,8 @@ let view = "home";
 function showView(name){
   view = name; stage.dataset.view = name;
   for (const v of ["home", "rank", "done"]) $("v-" + v).classList.toggle("on", v === name);
-  const head = { home:["Rank the Christmas Classics", "Make your tier list. See how the school ranks them."],
-                 rank:["Your Tier List", ""], done:["Your List Is In!", "Here is how CCCTC ranks them now. Your picks are in the circles."] }[name];
+  const head = { home:["Rank the Christmas Classics", "Make your tier list. See how CCCTC ranks them."],
+                 rank:["Your Tier List", ""], done:["Your List Is In!", "Here's how CCCTC ranks them now. Your picks are in the circles."] }[name];
   $("headline").textContent = head[0]; $("tagline").textContent = head[1];
 }
 
@@ -407,7 +417,7 @@ function showView(name){
 function openCard(id, picks){
   const m = schoolStats().list.find(x => x.id === id);
   const pop = $("pop"); pop.innerHTML = "";
-  const card = document.createElement("div"); card.className = "card";
+  const card = document.createElement("div"); card.className = "panel card";
   const right = document.createElement("div");
   const picked = picks && picks[id] ? ` You picked ${picks[id]}.` : "";
   right.innerHTML = `<h3>${m.title}</h3><div class="meta">${m.year}. School tier: ${m.tier}.${picked}</div><div class="bars"></div>`;
@@ -465,7 +475,7 @@ function renderHome(){
       const info = document.createElement("div");
       info.innerHTML = `<div class="kicker">${sl.kicker}</div><h2>${m.title}</h2>
         <div class="line"><div class="badge ${m.tier}" style="--c:${tierColor(m.tier)}">${m.tier}</div>
-        <div>School tier ${m.tier}. ${pct}% of students picked ${m.topTier}.</div></div>`;
+        <div>${pct}% of students put it in ${m.topTier} tier</div></div>`;
       d.append(info);
     }
     feat.append(d);
@@ -474,19 +484,12 @@ function renderHome(){
   $("goal-left").innerHTML = `<b>${votesText(ballots)}</b>`;
   $("goal-right").textContent = `Next goal: ${goal.toLocaleString()}`;
   $("goal-fill").style.width = Math.min(100, ballots / goal * 100) + "%";
-  const facts = homeFacts(); $("ticker").textContent = facts[tickIdx % facts.length];
 }
 setInterval(() => {
   if (view !== "home") return;
   const slides = $("feature").querySelectorAll(".slide");
   if (slides.length > 1){ slides[slideIdx % slides.length].classList.remove("on"); slideIdx = (slideIdx + 1) % slides.length; slides[slideIdx].classList.add("on"); }
 }, 7000);
-setInterval(() => {
-  if (view !== "home") return;
-  const facts = homeFacts(), t = $("ticker");
-  t.style.opacity = 0;
-  setTimeout(() => { tickIdx++; t.textContent = facts[tickIdx % facts.length]; t.style.opacity = 1; }, 500);
-}, 5000);
 $("v-home").addEventListener("click", startRanking);
 
 /* =====================================================================
@@ -518,14 +521,13 @@ function showCurrent(){
   cur.innerHTML = "";
   $("v-rank").classList.toggle("complete", !left.length);
   const done = MOVIES.length - left.length;
-  $("tagline").textContent = left.length ? `Movie ${done + 1} of ${MOVIES.length}. Tap a tier.` : "All 10 ranked!";
-  $("dots").innerHTML = MOVIES.map((_, i) => `<i class="${i < done ? "done" : i === done ? "cur" : ""}"></i>`).join("");
+  $("tagline").textContent = left.length ? `Movie ${done + 1} of ${MOVIES.length}. Tap a tier.` : "Happy with it? Submit your list.";
   $("undo").style.visibility = history.length ? "visible" : "hidden";
   if (!left.length) return;
   const m = movieById(left[0]), p = posterEl(m);
   if (!reduceMotion) p.classList.add("enter");
   cur.append(p);
-  $("now-title").textContent = `${m.title} (${m.year})`;
+  $("now-title").textContent = m.title;
 }
 function choose(t){
   const id = remaining()[0];
@@ -1256,6 +1258,49 @@ const Scene = (() => {
   v.addEventListener("error", () => { stage.classList.remove("has-video"); if (!stage.classList.contains("has-still")) Scene.pause(false); });
   v.src = CONFIG.video;
   v.play().catch(() => {});
+})();
+
+/* =====================================================================
+   TWINKLE + SNOW over the background (idle screen only)
+   Bulb positions were measured from the background image.
+   ===================================================================== */
+const BULBS = [[425,846,"#ff633d"],[679,889,"#ffab3d"],[661,894,"#ff3db4"],[424,601,"#fdd03e"],[553,511,"#70dc5f"],[453,657,"#ff9f3d"],[504,946,"#ff7a3d"],[667,852,"#ffb13d"],[442,958,"#ff3d58"],[518,531,"#3d95ff"],[463,791,"#48bbf4"],[531,668,"#ffd33d"],[407,677,"#d26998"],[604,476,"#ff863d"],[526,698,"#41fa89"],[596,426,"#47a4f4"],[734,863,"#ff8e3d"],[494,507,"#edaa4f"],[435,873,"#ffbe3d"],[745,888,"#fcc43f"],[601,877,"#69d3c8"],[478,509,"#5ba9e0"],[434,653,"#ffb73d"],[515,425,"#f79344"],[620,503,"#ffcb3d"],[480,897,"#ff7b3d"],[428,677,"#ffcb3d"],[753,939,"#ffcf3d"],[527,509,"#ffdb3d"],[485,848,"#ff893d"],[674,821,"#ff6c3d"],[531,422,"#ff7f3d"],[361,930,"#ff813d"],[704,938,"#adee4d"],[726,938,"#ffb43d"],[492,450,"#40c6fb"],[556,592,"#ffc83d"],[494,668,"#ffc33d"],[408,847,"#ffbc3d"],[583,493,"#ff6d3d"],[530,452,"#53c8e9"],[709,865,"#7569d3"],[362,858,"#73c9c8"],[523,789,"#ffce3d"],[441,638,"#ff9a3d"],[414,813,"#60db7d"],[727,831,"#ffca3d"],[605,497,"#3dc9ff"],[399,890,"#ff693d"],[634,543,"#ff713d"],[611,689,"#ff713d"],[654,647,"#ffaa3d"],[577,449,"#ccd269"],[423,729,"#3dff77"],[652,674,"#55bee6"],[462,510,"#f4a447"],[482,734,"#ffd23d"],[570,681,"#3ddbff"],[453,589,"#ff803d"],[501,427,"#ffb53d"],[597,448,"#ffbd3d"],[504,713,"#3dd1ff"],[700,840,"#5c91df"],[462,755,"#3dff8e"],[441,584,"#ffc03d"],[695,893,"#fbc340"],[547,407,"#ffd33d"],[502,404,"#bcbe7d"],[520,371,"#ffbb3d"],[503,496,"#ff773d"],[571,829,"#ff3da4"],[545,462,"#75c6a0"],[472,875,"#3dff6b"],[441,862,"#ffcb3d"],[748,912,"#ffa83d"],[545,351,"#ffd83d"],[667,726,"#ffd03d"],[612,527,"#ecb84f"],[385,748,"#ffcf3d"],[537,911,"#3dccff"],[646,697,"#ef4cb3"],[692,731,"#ff3dcc"],[640,939,"#ffca3d"],[572,745,"#ffc23d"],[688,817,"#ff3d99"],[554,548,"#f74475"],[404,759,"#ffa23d"],[500,748,"#b46ccf"],[414,708,"#ff3d80"],[657,956,"#ff7e3d"],[487,538,"#3dbcff"],[576,591,"#ffcc3d"],[640,775,"#ffce3d"],[587,573,"#41fad3"],[403,926,"#3dd5ff"],[496,618,"#3dd7ff"],[597,600,"#ff7d3d"],[380,956,"#41e6fa"],[372,800,"#ffd13d"],[378,884,"#45acf6"],[532,543,"#97d665"],[349,915,"#44f789"],[388,807,"#ffd73d"],[478,840,"#ff9b3d"],[527,957,"#3dff5b"],[545,663,"#ffb73d"],[697,958,"#7576c6"],[439,907,"#ff3d47"],[626,533,"#ff7e3d"],[457,627,"#46d4f6"],[504,844,"#d7b464"],[433,808,"#ff6b3d"],[310,956,"#ff683d"],[454,547,"#6b9bd0"],[714,818,"#ffcc3d"],[570,616,"#69d293"],[452,928,"#f98942"],[698,871,"#ff753d"],[627,612,"#3dd4ff"],[333,897,"#ffb93d"],[681,691,"#ffd63d"],[536,280,"#ffea3d"],[487,481,"#78c4ab"],[514,597,"#ffd33d"],[545,778,"#ff823d"],[502,456,"#efc64c"],[630,654,"#c8fc3f"],[417,785,"#7361da"],[425,645,"#ebaa50"],[504,414,"#ffb23d"],[685,943,"#ffad3d"],[729,884,"#3db8ff"],[711,763,"#ffa93d"],[695,684,"#b3bd7f"],[525,917,"#e7cc55"],[399,780,"#46b9f5"],[586,522,"#ff773d"],[556,476,"#ffab3d"],[682,772,"#8683b8"],[340,880,"#55b3e6"],[513,458,"#d56680"],[441,686,"#3dd9ff"],[606,802,"#d168d3"],[504,682,"#e0b05b"],[464,532,"#ffd73d"],[460,862,"#4c56ef"],[431,703,"#ffc53d"],[471,592,"#4eed8b"],[618,757,"#ff7b3d"],[563,403,"#90da62"],[408,838,"#d6ba65"],[593,696,"#5fdc76"],[601,842,"#ff723d"],[375,769,"#e3ac58"],[647,826,"#ffcb3d"],[548,621,"#ff6d3d"],[591,641,"#ffbb3d"],[575,542,"#e655c3"],[511,771,"#f78d44"],[685,910,"#3fd2fc"],[445,769,"#8bd269"],[617,664,"#3dff7f"],[483,955,"#9bc675"],[476,634,"#ffb93d"],[386,847,"#8fe952"],[606,541,"#57e565"],[537,475,"#59e458"],[557,848,"#3dff9d"],[701,806,"#3db9ff"],[455,715,"#ffa23d"],[637,902,"#ffa63d"],[646,633,"#ff933d"],[668,745,"#65d76b"],[417,880,"#3de7ff"],[650,872,"#58e487"],[737,875,"#ee714d"],[471,669,"#ff713d"],[488,586,"#f4488a"],[550,804,"#3ddfff"],[564,952,"#f14a4a"],[606,732,"#ffd23d"],[640,583,"#ffd63d"],[574,785,"#ffce3d"],[451,903,"#ff7a3d"],[562,727,"#ff763d"],[544,579,"#ff7a3d"],[627,873,"#ff953d"],[551,940,"#c45ae1"],[547,281,"#ffe13d"],[498,792,"#3dff8f"],[740,942,"#e58656"],[576,395,"#ff523d"],[549,372,"#ffbc3d"],[434,933,"#7f59e2"],[566,654,"#ff3db0"],[472,476,"#ffd73d"],[433,828,"#5edd60"],[603,585,"#f3c748"],[569,888,"#ff3da6"],[533,602,"#3dffaf"],[459,735,"#ff7c3d"],[494,877,"#788dc4"],[537,259,"#ffed3d"],[723,905,"#ffa83d"],[623,956,"#3dc1ff"],[627,838,"#3dd6ff"],[531,729,"#7f85bc"],[662,692,"#fad741"],[517,397,"#3dc0ff"],[662,762,"#e2cb59"],[523,467,"#ff833d"],[451,567,"#b4e457"],[418,914,"#ffcb3d"],[408,690,"#ffbb3d"],[345,854,"#ffa83d"],[686,754,"#5ee457"],[631,744,"#c89f73"],[742,903,"#ffbb3d"],[594,766,"#3dff81"],[498,487,"#e66355"]];
+const FX = (() => {
+  const cv = $("fx"), g = cv.getContext("2d");
+  const glow = {};
+  function sprite(color){
+    if (glow[color]) return glow[color];
+    const c = document.createElement("canvas"); c.width = c.height = 48;
+    const x = c.getContext("2d"), gr = x.createRadialGradient(24, 24, 0, 24, 24, 24);
+    gr.addColorStop(0, "#fff"); gr.addColorStop(.18, color); gr.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = gr; x.fillRect(0, 0, 48, 48); return glow[color] = c;
+  }
+  const lights = BULBS.map(([x, y, c]) => ({ x, y, c, ph:Math.random() * 6.28, sp:.8 + Math.random() * 2.2 }));
+  const flakes = Array.from({ length:150 }, () => ({ x:Math.random() * 1080, y:Math.random() * 1920, r:1 + Math.random() * 3.2, ph:Math.random() * 6.28 }));
+  let last = 0;
+  function frame(now){
+    requestAnimationFrame(frame);
+    if (document.hidden || view !== "home" || reduceMotion || !stage.classList.contains("has-still")) return;
+    if (now - last < 31) return;
+    const dt = Math.min(.1, (now - (last || now)) / 1000); last = now; const T = now / 1000;
+    g.clearRect(0, 0, 1080, 1920);
+    g.globalCompositeOperation = "lighter";
+    for (const l of lights){
+      const a = Math.sin(T * l.sp + l.ph);
+      if (a < .35) continue;
+      g.globalAlpha = (a - .35) / .65 * .9;
+      g.drawImage(sprite(l.c), l.x - 18, l.y - 18, 36, 36);
+    }
+    g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#fff";
+    for (const f of flakes){
+      f.y += (18 + f.r * 14) * dt; f.x += Math.sin(T * .7 + f.ph) * 12 * dt;
+      if (f.y > 1925){ f.y = -5; f.x = Math.random() * 1080; }
+      g.globalAlpha = .35 + f.r * .15; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.29); g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+  requestAnimationFrame(frame);
 })();
 
 /* =====================================================================
